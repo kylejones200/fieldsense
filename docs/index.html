@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FieldSense - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .config-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .config-panel label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .config-panel input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .demo-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .input-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .input-section input,
+        .input-section textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-section textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .response-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .response-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .response-text {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 FieldSense</h1>
+            <p>AI-Powered Field Technician Assistant</p>
+        </div>
+        
+        <div class="config-panel">
+            <label for="apiUrl">API Endpoint URL:</label>
+            <input 
+                type="text" 
+                id="apiUrl" 
+                placeholder="https://your-api.railway.app or http://localhost:8000"
+                value=""
+            >
+            <small style="color: #666;">Enter your API endpoint URL. If running locally, use http://localhost:8000</small>
+        </div>
+        
+        <div class="demo-panel">
+            <div class="input-section">
+                <label for="query">Your Question:</label>
+                <textarea 
+                    id="query" 
+                    placeholder="e.g., Generator is showing error code E-301, what should I check?"
+                ></textarea>
+            </div>
+            
+            <button class="btn" onclick="submitQuery()">Get AI Assistance</button>
+            
+            <div id="response" style="display: none;">
+                <div class="response-section">
+                    <h3>AI Response:</h3>
+                    <div class="response-text" id="responseText"></div>
+                </div>
+            </div>
+            
+            <div id="error" class="error" style="display: none;"></div>
+            
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Processing your query...</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Get API URL from localStorage or use default
+        const apiUrlInput = document.getElementById('apiUrl');
+        const savedApiUrl = localStorage.getItem('apiUrl');
+        if (savedApiUrl) {
+            apiUrlInput.value = savedApiUrl;
+        } else {
+            // Try to detect if we're on GitHub Pages
+            if (window.location.hostname.includes('github.io')) {
+                apiUrlInput.placeholder = 'https://your-api.railway.app (configure your API URL)';
+            } else {
+                apiUrlInput.value = 'http://localhost:8000';
+            }
+        }
+        
+        // Save API URL when changed
+        apiUrlInput.addEventListener('change', () => {
+            localStorage.setItem('apiUrl', apiUrlInput.value);
+        });
+        
+        async function submitQuery() {
+            const query = document.getElementById('query').value.trim();
+            const apiUrl = apiUrlInput.value.trim();
+            
+            if (!query) {
+                showError('Please enter a question');
+                return;
+            }
+            
+            if (!apiUrl) {
+                showError('Please configure your API endpoint URL');
+                return;
+            }
+            
+            // Hide previous results
+            document.getElementById('response').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            
+            try {
+                const response = await fetch(`${apiUrl}/api/v1/query`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query_text: query,
+                        query_type: 'text',
+                        technician_id: 'demo_user'
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                // Show response
+                document.getElementById('responseText').textContent = data.response_text;
+                document.getElementById('response').style.display = 'block';
+                
+            } catch (error) {
+                showError(`Failed to connect to API: ${error.message}. Make sure your API is running and CORS is enabled.`);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+

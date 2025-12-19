@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FieldSense - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .demo-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .input-section label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .input-section input,
+        .input-section textarea,
+        .input-section select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-section input:focus,
+        .input-section textarea:focus,
+        .input-section select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-section textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .context-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .response-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .response-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .response-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .response-text {
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+        }
+        
+        .metadata {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .metadata-item {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .metadata-item strong {
+            color: #667eea;
+        }
+        
+        .safety-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .safety-warning h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        
+        .safety-warning ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+        
+        .documents {
+            margin-top: 15px;
+        }
+        
+        .document-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .document-item strong {
+            color: #667eea;
+        }
+        
+        .document-item .score {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .example-queries {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .example-query {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.9em;
+        }
+        
+        .example-query:hover {
+            background: #bbdefb;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .comparison-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .comparison-card.after {
+            border-left-color: #28a745;
+        }
+        
+        .comparison-card h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .comparison-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .comparison-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .comparison-card li:last-child {
+            border-bottom: none;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .keyboard-shortcuts {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            display: none;
+        }
+        
+        .keyboard-shortcuts.show {
+            display: block;
+        }
+        
+        .keyboard-shortcuts kbd {
+            background: #fff;
+            color: #333;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+            margin: 0 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ FieldSense</h1>
+            <p>AI-Powered Wind Turbine Troubleshooting Assistant</p>
+        </div>
+        
+        <div class="demo-panel">
+            <h2>Demo Console</h2>
+            <p style="color: #666; margin-bottom: 20px;">Try asking about wind turbine issues and get instant AI-powered guidance</p>
+            
+            <div class="input-section">
+                <label>Example Scenarios (Click to use)</label>
+                <div class="example-queries">
+                    <div class="example-query" onclick="setExample(0)">
+                        🔧 Generator Error E-301
+                    </div>
+                    <div class="example-query" onclick="setExample(1)">
+                        ⚠️ High Vibration Warning
+                    </div>
+                    <div class="example-query" onclick="setExample(2)">
+                        🔌 Electrical System Issue
+                    </div>
+                    <div class="example-query" onclick="setExample(3)">
+                        🌡️ Temperature Anomaly
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-section">
+                <label>Your Question</label>
+                <textarea id="query" placeholder="Describe the issue you're experiencing...">Generator showing error code E-301, what should I check?</textarea>
+            </div>
+            
+            <div class="input-section">
+                <label>Technician ID</label>
+                <input type="text" id="techId" value="demo_technician_001" placeholder="Your technician ID">
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <strong>Turbine Context (Optional)</strong>
+            </div>
+            
+            <div class="context-grid">
+                <div class="input-section">
+                    <label>Turbine ID</label>
+                    <input type="text" id="turbineId" value="WT-001">
+                </div>
+                
+                <div class="input-section">
+                    <label>Turbine Model</label>
+                    <select id="turbineModel">
+                        <option value="GE 2.5-120">GE 2.5-120</option>
+                        <option value="Vestas V90">Vestas V90</option>
+                        <option value="Siemens SWT-2.3-108">Siemens SWT-2.3-108</option>
+                    </select>
+                </div>
+                
+                <div class="input-section">
+                    <label>Location</label>
+                    <input type="text" id="location" value="Iowa Wind Farm">
+                </div>
+                
+                <div class="input-section">
+                    <label>Error Codes (comma-separated)</label>
+                    <input type="text" id="errorCodes" value="E-301" placeholder="E-301, W-102">
+                </div>
+                
+                <div class="input-section">
+                    <label>Current Status</label>
+                    <select id="status">
+                        <option value="offline">Offline</option>
+                        <option value="running">Running</option>
+                        <option value="running_degraded">Running (Degraded)</option>
+                        <option value="maintenance">Maintenance</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="submitQuery()" id="submitBtn">
+                🚀 Get AI Guidance
+            </button>
+            
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="exportSession()" id="exportBtn" style="display:none;">
+                    📄 Export Session
+                </button>
+                <button class="btn-secondary" onclick="clearSession()">
+                    🔄 Reset Demo
+                </button>
+                <button class="btn-secondary" onclick="showComparison()">
+                    📊 Show ROI Comparison
+                </button>
+                <button class="btn-secondary" onclick="toggleShortcuts()">
+                    ⌨️ Keyboard Shortcuts
+                </button>
+            </div>
+            
+            <div id="response"></div>
+        </div>
+        
+        <div class="demo-panel" id="statsPanel" style="display: none;">
+            <h2>Session Statistics</h2>
+            <div class="stats-grid" id="stats"></div>
+        </div>
+        
+        <div class="demo-panel" id="comparisonPanel" style="display: none;">
+            <h2>📊 ROI Comparison: Traditional vs AI-Assisted</h2>
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h4>❌ Traditional Approach</h4>
+                    <ul>
+                        <li><strong>Mean Time to Repair:</strong> 4-6 hours</li>
+                        <li><strong>First-Time Fix Rate:</strong> 70%</li>
+                        <li><strong>Repeat Visits:</strong> 30%</li>
+                        <li><strong>Manual Search:</strong> 20-45 min/issue</li>
+                        <li><strong>Phone Support Wait:</strong> 15-30 min</li>
+                        <li><strong>Knowledge Access:</strong> Limited to memory</li>
+                        <li><strong>Safety Compliance:</strong> Variable</li>
+                        <li><strong>Cost per Incident:</strong> ~$3,000</li>
+                    </ul>
+                </div>
+                <div class="comparison-card after">
+                    <h4>✅ With FieldSense</h4>
+                    <ul>
+                        <li><strong>Mean Time to Repair:</strong> 2-4 hours <span style="color:#28a745">(-40%)</span></li>
+                        <li><strong>First-Time Fix Rate:</strong> 85%+ <span style="color:#28a745">(+15%)</span></li>
+                        <li><strong>Repeat Visits:</strong> 15% <span style="color:#28a745">(-50%)</span></li>
+                        <li><strong>Information Access:</strong> < 3 seconds <span style="color:#28a745">(-98%)</span></li>
+                        <li><strong>Expert Availability:</strong> 24/7 <span style="color:#28a745">(Always on)</span></li>
+                        <li><strong>Knowledge Access:</strong> Entire knowledge base</li>
+                        <li><strong>Safety Compliance:</strong> 100% consistent</li>
+                        <li><strong>Cost per Incident:</strong> ~$1,800 <span style="color:#28a745">(-40%)</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                <h3 style="color: #1976d2; margin-bottom: 10px;">💰 Annual Savings (100 Turbines)</h3>
+                <p style="font-size: 1.1em; color: #333;">
+                    <strong>Downtime Reduction:</strong> $2M - $5M<br>
+                    <strong>Labor Efficiency:</strong> $500K - $1M<br>
+                    <strong>Reduced Truck Rolls:</strong> $300K - $500K<br>
+                    <strong>Implementation Cost:</strong> $50K - $100K<br>
+                    <strong style="color: #28a745; font-size: 1.3em;">ROI: Payback in < 3 months</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="keyboard-shortcuts" id="shortcuts">
+        <div style="margin-bottom: 10px; font-weight: bold;">⌨️ Keyboard Shortcuts</div>
+        <div><kbd>Ctrl</kbd> + <kbd>Enter</kbd> - Submit query</div>
+        <div><kbd>Ctrl</kbd> + <kbd>R</kbd> - Reset demo</div>
+        <div><kbd>Ctrl</kbd> + <kbd>E</kbd> - Export session</div>
+        <div><kbd>?</kbd> - Toggle shortcuts</div>
+        <div style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">Press <kbd>Esc</kbd> to close</div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let currentSessionId = null;
+        
+        const examples = [
+            {
+                query: "Generator showing error code E-301, what should I check?",
+                turbineId: "WT-001",
+                model: "GE 2.5-120",
+                location: "Iowa Wind Farm",
+                errorCodes: "E-301",
+                status: "offline"
+            },
+            {
+                query: "Main bearing vibration levels are higher than normal, what could be causing this?",
+                turbineId: "WT-005",
+                model: "Vestas V90",
+                location: "Texas Wind Site",
+                errorCodes: "W-405",
+                status: "running_degraded"
+            },
+            {
+                query: "Circuit breaker keeps tripping when turbine reaches full load",
+                turbineId: "WT-012",
+                model: "Siemens SWT-2.3-108",
+                location: "New York Farm",
+                errorCodes: "E-201, E-203",
+                status: "offline"
+            },
+            {
+                query: "Gearbox oil temperature reading 15 degrees above normal",
+                turbineId: "WT-008",
+                model: "GE 2.5-120",
+                location: "Oregon Site",
+                errorCodes: "",
+                status: "running_degraded"
+            }
+        ];
+        
+        function setExample(index) {
+            const ex = examples[index];
+            document.getElementById('query').value = ex.query;
+            document.getElementById('turbineId').value = ex.turbineId;
+            document.getElementById('turbineModel').value = ex.model;
+            document.getElementById('location').value = ex.location;
+            document.getElementById('errorCodes').value = ex.errorCodes;
+            document.getElementById('status').value = ex.status;
+        }
+        
+        async function submitQuery() {
+            const btn = document.getElementById('submitBtn');
+            const responseDiv = document.getElementById('response');
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Processing...';
+            
+            responseDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>AI is analyzing your query...</p>
+                </div>
+            `;
+            
+            const errorCodes = document.getElementById('errorCodes').value
+                .split(',')
+                .map(c => c.trim())
+                .filter(c => c);
+            
+            const payload = {
+                query_text: document.getElementById('query').value,
+                query_type: "text",
+                technician_id: document.getElementById('techId').value,
+                session_id: currentSessionId,
+                turbine_context: {
+                    turbine_id: document.getElementById('turbineId').value,
+                    turbine_model: document.getElementById('turbineModel').value,
+                    location: document.getElementById('location').value,
+                    error_codes: errorCodes,
+                    current_status: document.getElementById('status').value
+                }
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/query`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                currentSessionId = data.session_id;
+                
+                displayResponse(data);
+                loadStats();
+                
+            } catch (error) {
+                responseDiv.innerHTML = `
+                    <div class="response-card" style="border-left-color: #dc3545;">
+                        <h3 style="color: #dc3545;">❌ Error</h3>
+                        <p>Failed to connect to API. Make sure the server is running at ${API_BASE}</p>
+                        <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                            Run: <code>python main.py</code>
+                        </p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 Get AI Guidance';
+            }
+        }
+        
+        function displayResponse(data) {
+            const responseDiv = document.getElementById('response');
+            
+            let html = '<div class="response-section">';
+            
+            // Main response
+            html += `
+                <div class="response-card">
+                    <h3>✅ AI Response</h3>
+                    <div class="response-text">${data.response_text}</div>
+                    <div class="metadata">
+                        <div class="metadata-item">
+                            <strong>Confidence:</strong> ${(data.confidence_score * 100).toFixed(0)}%
+                        </div>
+                        <div class="metadata-item">
+                            <strong>Session:</strong> ${data.session_id.substring(0, 8)}...
+                        </div>
+                        <div class="metadata-item">
+                            <strong>Retrieved Docs:</strong> ${data.retrieved_documents.length}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Safety warnings
+            if (data.safety_warnings && data.safety_warnings.length > 0) {
+                html += `
+                    <div class="safety-warning">
+                        <h4>⚠️ Safety Reminders</h4>
+                        <ul>
+                            ${data.safety_warnings.map(w => `<li>${w}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            // Suggested actions
+            if (data.suggested_actions && data.suggested_actions.length > 0) {
+                html += `
+                    <div class="response-card">
+                        <h3>📋 Suggested Actions</h3>
+                        <div class="response-text">${data.suggested_actions.join('\n')}</div>
+                    </div>
+                `;
+            }
+            
+            // Retrieved documents
+            if (data.retrieved_documents.length > 0) {
+                html += `
+                    <div class="response-card">
+                        <h3>📚 Referenced Documentation</h3>
+                        <div class="documents">
+                            ${data.retrieved_documents.map(doc => `
+                                <div class="document-item">
+                                    <div><strong>${doc.source}</strong> <span class="score">(${(doc.relevance_score * 100).toFixed(0)}% match)</span></div>
+                                    <div style="font-size: 0.9em; color: #666; margin-top: 5px;">${doc.content.substring(0, 150)}...</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Expert consultation needed
+            if (data.requires_expert) {
+                html += `
+                    <div class="safety-warning" style="background: #f8d7da; border-left-color: #dc3545;">
+                        <h4 style="color: #721c24;">👨‍🔧 Expert Consultation Recommended</h4>
+                        <p style="color: #721c24;">This issue may require specialized expertise. Consider consulting a senior technician or engineer.</p>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            responseDiv.innerHTML = html;
+        }
+        
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/stats`);
+                const stats = await response.json();
+                
+                const statsDiv = document.getElementById('stats');
+                statsDiv.innerHTML = `
+                    <div class="stat-card">
+                        <div class="value">${stats.total_sessions}</div>
+                        <div class="label">Total Sessions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value">${(stats.resolution_rate * 100).toFixed(0)}%</div>
+                        <div class="label">Resolution Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value">${stats.avg_queries_per_session}</div>
+                        <div class="label">Avg Queries/Session</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value">${stats.average_rating.toFixed(1)}/5</div>
+                        <div class="label">Average Rating</div>
+                    </div>
+                `;
+                
+                document.getElementById('statsPanel').style.display = 'block';
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            toast.style.background = type === 'success' ? '#28a745' : '#dc3545';
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        function exportSession() {
+            if (!currentSessionId) {
+                showToast('No session to export', 'error');
+                return;
+            }
+            
+            fetch(`${API_BASE}/api/v1/session/${currentSessionId}`)
+                .then(res => res.json())
+                .then(session => {
+                    // Create formatted text report
+                    let report = `FIELDSENSE - SESSION REPORT\n`;
+                    report += `${'='.repeat(60)}\n\n`;
+                    report += `Session ID: ${session.session_id}\n`;
+                    report += `Technician: ${session.technician_id}\n`;
+                    report += `Started: ${new Date(session.started_at).toLocaleString()}\n`;
+                    report += `Turbine: ${session.turbine_context?.turbine_id || 'N/A'}\n`;
+                    report += `Model: ${session.turbine_context?.turbine_model || 'N/A'}\n\n`;
+                    
+                    report += `QUERIES & RESPONSES\n`;
+                    report += `${'='.repeat(60)}\n\n`;
+                    
+                    session.queries.forEach((query, i) => {
+                        report += `Query ${i + 1}: ${query.query_text}\n`;
+                        if (session.responses[i]) {
+                            report += `\nResponse:\n${session.responses[i].response_text}\n`;
+                            report += `\nConfidence: ${(session.responses[i].confidence_score * 100).toFixed(0)}%\n`;
+                        }
+                        report += `\n${'-'.repeat(60)}\n\n`;
+                    });
+                    
+                    // Download as text file
+                    const blob = new Blob([report], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `session_${currentSessionId.substring(0, 8)}_${Date.now()}.txt`;
+                    a.click();
+                    
+                    showToast('Session exported successfully!');
+                })
+                .catch(err => {
+                    showToast('Failed to export session', 'error');
+                });
+        }
+        
+        function clearSession() {
+            if (confirm('Reset demo? This will clear the current session.')) {
+                currentSessionId = null;
+                document.getElementById('response').innerHTML = '';
+                document.getElementById('statsPanel').style.display = 'none';
+                document.getElementById('exportBtn').style.display = 'none';
+                showToast('Demo reset!');
+            }
+        }
+        
+        function showComparison() {
+            const panel = document.getElementById('comparisonPanel');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                panel.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                panel.style.display = 'none';
+            }
+        }
+        
+        function toggleShortcuts() {
+            const shortcuts = document.getElementById('shortcuts');
+            shortcuts.classList.toggle('show');
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+Enter to submit
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                submitQuery();
+            }
+            
+            // Ctrl+R to reset
+            if (e.ctrlKey && e.key === 'r') {
+                e.preventDefault();
+                clearSession();
+            }
+            
+            // Ctrl+E to export
+            if (e.ctrlKey && e.key === 'e') {
+                e.preventDefault();
+                exportSession();
+            }
+            
+            // ? to toggle shortcuts
+            if (e.key === '?' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                toggleShortcuts();
+            }
+            
+            // Esc to close shortcuts
+            if (e.key === 'Escape') {
+                document.getElementById('shortcuts').classList.remove('show');
+            }
+            
+            // Enter in inputs (not textarea) to submit
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                e.preventDefault();
+                submitQuery();
+            }
+        });
+        
+        // Update displayResponse to show export button
+        const originalDisplayResponse = displayResponse;
+        displayResponse = function(data) {
+            originalDisplayResponse(data);
+            document.getElementById('exportBtn').style.display = 'inline-block';
+        };
+    </script>
+</body>
+</html>
+

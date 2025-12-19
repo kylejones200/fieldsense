@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: fieldsense-api
+    env: python
+    buildCommand: pip install -r requirements-api.txt && pip install -e .
+    startCommand: uvicorn fieldsense.api.app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+
